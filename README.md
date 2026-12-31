@@ -2,8 +2,6 @@
 
 Measures how much Indian bank lending sits in districts exposed to floods and cyclones, estimates what happened to district credit and deposits after past disasters, and builds a stress test with honest intervals from those measured effects.
 
-Team: Aradhya Somani (Person A, data and ML), Devna Roopesh (Person B, econometrics and product). See `CONTRIBUTORS.md`.
-
 **This is academic research.** No bank is being assessed as unsound. The RBI district data show outstanding credit and deposits by branch location, not defaults, so nothing here is a loss estimate, a solvency call or investment advice.
 
 ## Where things stand (11 November 2026)
@@ -118,15 +116,3 @@ tests/
 app/           dashboard (not started)
 ```
 
-## Working on this repo
-
-- Every change goes through a pull request, from a branch named `a/<topic>` (Aradhya) or
-  `b/<topic>` (Devna) and cut from an up-to-date `main`. Nobody commits to `main` directly.
-- Before every push, run `make ci` (ruff, the contract samples and the tests) and
-  `python -m cri.contracts --processed`. CI must be green on Python 3.10 and 3.12.
-- A pull request has a clear title, a summary, the changes per task-list section, and how
-  it was tested.
-- Only Aradhya merges to `main` (rebase or squash).
-- Branches are kept after their merge, never deleted. A merged branch is not reused: new
-  work starts a new branch from `main`.
-- No data files or secrets in Git. Data moves through DVC; EM-DAT is never shared.
