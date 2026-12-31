@@ -25,7 +25,7 @@ jobs:
           python -m pip install -r requirements/lock.txt -c requirements/lock-ml.txt scikit-learn
           python -m pip install --no-deps -e .
       - name: Lint
-        run: python -m ruff check src tests scripts
+        run: python -m ruff check src tests scripts app
       - name: Contract validators on the toy samples
         run: python -m cri.contracts --samples
       - name: Tests (no Earth Engine, no database)
