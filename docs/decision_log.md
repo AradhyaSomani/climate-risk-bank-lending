@@ -242,3 +242,18 @@ runs (the task list's default), and no named bank is ranked anywhere.
   (47% to 63%), cyclone 49% (38% to 53%), flood 38% (10% to 46%). The flood share is the least
   stable: "frequency only" weights drop it to 10%, and dropping split or metro districts to
   about 20%. Report the range, not the point.
+
+## 2026-12-31 Dashboard shell and map layer (Phase 5 B)
+
+- Streamlit with Plotly's MapLibre choropleth, not Leaflet or Kepler.gl. Streamlit hands the
+  clicked district back to Python without a custom component, the 640 districts render well
+  inside the five-second budget once simplified, and one figure library serves maps and
+  charts. The base map is `white-bg` (no tile server), so the dashboard also works offline.
+- The district layer is precomputed (`python -m cri.dashboard.layers`, part of `make all`):
+  coverage simplification at 0.02 degrees keeps shared borders shared, 1.0 MB in all.
+- The effects and stress sections never fall back to the contract samples: until Phase 3 and
+  Phase 4 tables exist they show an empty state. An opt-in preview with made-up rows shows the
+  layout, under a warning and a watermark on every figure.
+- Exposure ranges: with the weighted score, the range across the Phase 2 F sensitivity
+  variants (`exposure.parquet`); with another score version, the range across the composite
+  versions. Bank-group shares are always shown with their within-state bounds.

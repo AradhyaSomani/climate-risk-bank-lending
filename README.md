@@ -14,7 +14,7 @@ Measures how much Indian bank lending sits in districts exposed to floods and cy
 | 2B. ML track | U-Net flood mapper and flood susceptibility model passed their gates; district graph model failed its gate (negative result, `docs/eval_reports/graph_comparison.md`); shuffled-label leakage checks (`docs/model_cards/`) | State-space counterfactual (2B-E) and causal ML (2B-F) |
 | 3. Event study | Event catalogue and treatment flags | Estimators, after the panel and the signed pre-registration |
 | 4. Stress test | Scenarios and the stochastic event generator | The stress test itself, from the measured effects |
-| 5. Product | Read-only API, pinned environment, `make rebuild` | Dashboard, paper, release |
+| 5. Product | Read-only API, pinned environment, `make rebuild`, dashboard (`make dashboard`, `docs/dashboard.md`) | Paper, release |
 
 ## Setup
 
@@ -32,7 +32,7 @@ make test
 `make install-pinned` installs the pinned versions in `requirements/lock.txt`, then the
 package itself. `make test` runs the unit tests; Earth Engine and database tests are skipped.
 `make install-pinned-ml` adds the ML packages (`requirements/lock-ml.txt`). `make install`
-installs the latest versions instead (`pip install -e ".[geo,api,dev,report]"`); optional
+installs the latest versions instead (`pip install -e ".[geo,api,dev,report,dashboard]"`); optional
 extras are `.[gee]` for Earth Engine pulls, `.[ml]` for the models in `src/cri/ml` and `.[db]`
 for the PostGIS loader. After changing dependencies in `pyproject.toml`, run `make lock`
 (needs [uv](https://docs.astral.sh/uv/)) and commit both lock files.
@@ -72,7 +72,8 @@ made from them carries a source line.
 | `make hazard` | Flood extent, cyclone footprints, hazard baseline, scores (Person A) |
 | `make events` | Event catalogue and treatment flags, then the event study |
 | `make stress` | Scenarios and the stress test |
-| `make all` | All four in order |
+| `make all` | All four in order, then the dashboard's map layer |
+| `make dashboard` | The dashboard on `data/processed` (`make dashboard-sample` for the toy data) |
 | `make rebuild` | The pinned environment, `dvc pull` if a remote is set, then `make all` |
 
 Settings live in `configs/*.yaml` (`paths`, `project`, `hazard`, `events`, ...). Every step
@@ -102,6 +103,7 @@ whether any outcome had been seen.
 | `docs/data_cards/`, `docs/model_cards/` | One card per data source and per model |
 | `docs/eval_reports/` | Hazard coverage, score stability, cyclone landfall and event generator checks |
 | `docs/data_access.md`, `docs/api.md` | How to get each dataset; the read-only API |
+| `docs/dashboard.md` | The dashboard: pages, design rules, load times |
 
 ## Layout
 
@@ -109,10 +111,10 @@ whether any outcome had been seen.
 configs/       YAML: data paths, hazard and event rules, estimator settings, scenarios
 data/          raw, interim, processed and models (DVC), events (Git); see data/README.md
 docs/          audits, pre-registration, contracts, data and model cards, eval reports, decision log
-src/cri/       ingest, geo, hazard, exposure, events, stress, ml, api, db
+src/cri/       ingest, geo, hazard, exposure, events, stress, ml, api, db, dashboard
 scripts/       one-off checks: RBI first look, location basis, checksums, contract validation
 requirements/  pinned lock files
 tests/
-app/           dashboard (not started)
+app/           Streamlit dashboard (docs/dashboard.md); its logic is in src/cri/dashboard
 ```
 

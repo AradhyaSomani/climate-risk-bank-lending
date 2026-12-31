@@ -51,6 +51,11 @@ report = [
   "matplotlib>=3.8",
   "tabulate>=0.9",
 ]
+# The Phase 5 B dashboard (app/, src/cri/dashboard)
+dashboard = [
+  "streamlit>=1.50",
+  "plotly>=6.0",
+]
 dev = [
   "pytest>=8",
   "ruff>=0.4",

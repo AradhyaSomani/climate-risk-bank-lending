@@ -2,10 +2,11 @@ PY ?= python
 DATABASE_URL ?= postgresql://postgres@localhost:5432/cri
 
 .PHONY: install install-pinned install-pinned-ml lock lint test contracts ci data hazard events \
-	stress all power sectors exposure report1 rebuild dvc-remote dvc-track db api api-sample checksums
+	stress all power sectors exposure report1 rebuild dvc-remote dvc-track db api api-sample checksums \
+	dashboard dashboard-sample dashboard-data
 
 install:
-	$(PY) -m pip install -e ".[geo,api,dev,report]"
+	$(PY) -m pip install -e ".[geo,api,dev,report,dashboard]"
 
 # The pinned environment (every package at one version, Python 3.10 to 3.14, macOS 14+,
 # Linux, Windows). `make rebuild` and CI use it. After changing pyproject.toml, run
@@ -20,7 +21,8 @@ install-pinned-ml:
 
 # lock-ml.txt is solved first and lock.txt inside it, so a package in both has one version
 LOCK_FLAGS = --universal --python-version 3.10 --no-header --annotation-style line \
-	-c requirements/constraints.txt --extra geo --extra api --extra report --extra dev --extra db
+	-c requirements/constraints.txt --extra geo --extra api --extra report --extra dev --extra db \
+	--extra dashboard
 lock:
 	MACOSX_DEPLOYMENT_TARGET=14.0 uv pip compile pyproject.toml $(LOCK_FLAGS) --extra ml \
 		-o requirements/lock-ml.txt
@@ -28,7 +30,7 @@ lock:
 		-c requirements/lock-ml.txt -o requirements/lock.txt
 
 lint:
-	$(PY) -m ruff check src tests scripts
+	$(PY) -m ruff check src tests scripts app
 
 test:
 	$(PY) -m pytest -m "not gee and not db"
@@ -51,7 +53,11 @@ events: hazard
 stress: events
 	$(PY) -m cri.pipeline stress
 
-all: stress
+# the simplified district layer the dashboard maps draw (data/processed/dashboard_districts.geojson)
+dashboard-data:
+	$(PY) -m cri.dashboard.layers
+
+all: stress dashboard-data
 
 # Phase 0 E power check, blind to post-event outcomes (docs/eval_reports/power_check.md)
 power:
@@ -99,6 +105,13 @@ api:
 
 api-sample:
 	CRI_API_SOURCE=sample uvicorn cri.api.app:app --reload
+
+# Phase 5 B dashboard (docs/dashboard.md): on data/processed, or on the contract samples
+dashboard:
+	$(PY) -m streamlit run app/streamlit_app.py
+
+dashboard-sample:
+	CRI_DASHBOARD_SOURCE=sample $(PY) -m streamlit run app/streamlit_app.py
 
 # Raw downloads against docs/raw_checksums.sha256 (docs/data_access.md)
 checksums:

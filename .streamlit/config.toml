@@ -1,0 +1,24 @@
+# Streamlit settings for the dashboard (app/streamlit_app.py). Run from the repo root.
+[server]
+headless = true
+runOnSave = false
+address = "localhost"       # only this computer can open it
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#1c5cab"
+backgroundColor = "#fcfcfb"
+secondaryBackgroundColor = "#f4f3ef"
+textColor = "#0b0b0b"
+borderColor = "#e4e3df"
+linkColor = "#1c5cab"
+baseRadius = "10px"
+buttonRadius = "10px"
+showWidgetBorder = true
+headingFontWeights = [700, 650, 600]
