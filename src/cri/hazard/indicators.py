@@ -117,10 +117,13 @@ def compute(
     before_year: int | None = None,
     exclude_events: Iterable[str] = (),
     gfd_events: pd.DataFrame | None = None,
+    hz: dict | None = None,
 ) -> pd.DataFrame:
     """All indicators per district. `before_year` keeps only events starting before that
-    year (and shortens the record to match); `exclude_events` drops events by id."""
-    hz = config.load("hazard")
+    year (and shortens the record to match); `exclude_events` drops events by id. `hz` is the
+    hazard config (configs/hazard.yaml when None); the exposure sensitivity check
+    (cri.exposure.sensitivity) passes changed copies of it."""
+    hz = hz or config.load("hazard")
     exclude = set(exclude_events)
     out = pd.DataFrame(index=pd.Index(sorted(district_ids), name="district_id"))
 

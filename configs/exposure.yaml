@@ -7,3 +7,26 @@ report_version: weighted      # score version for the reader table; all versions
 # Hyderabad. Credit is booked where it is sanctioned, so head-office lending sits here.
 metro_hq: [518, 519, 90, 91, 92, 93, 94, 95, 96, 97, 98, 603, 572, 342, 536]
 mumbai: [518, 519]            # Mumbai Suburban and Mumbai, named in the report
+
+# Phase 2 F sensitivity of exposure (cri.exposure.sensitivity). Each variant changes one
+# thing against the baseline (the `weighted` score with configs/hazard.yaml as it is), and
+# every variant is kept in exposure_sensitivity.parquet. Fixed before looking at any outcome.
+sensitivity:
+  score_versions: [rank_avg, pca]
+  weights:                      # named weight sets (indicators left out get weight 0)
+    equal: equal                # every indicator of the hazard the same weight
+    frequency_only:
+      flood: {flood_events_per_decade: 1.0}
+      cyclone: {cyclone_storms_per_decade: 1.0}
+    no_terrain:                 # flood without the static terrain layers
+      flood: {flood_events_per_decade: 0.30, flood_mean_share: 0.15, flood_max_share: 0.10,
+              flood_crop_share: 0.10, flood_built_share: 0.05, flood_duration_days: 0.05}
+  random_weights: {draws: 10, concentration: 20, seed: 20261231}  # Dirichlet around baseline
+  tier_cutoffs:
+    - [0.50, 0.70, 0.90]
+    - [0.50, 0.80, 0.90]
+    - [0.50, 0.75, 0.85]
+    - [0.50, 0.75, 0.95]
+  cyclone_radius_km: [50, 75, 150, 200]        # baseline 100 (configs/hazard.yaml)
+  flood_event_hit_share: [0.001, 0.005, 0.02, 0.05]  # baseline 0.01
+  drop_districts: [split_flag, metro_hq]       # crosswalk splits; the six credit centres
