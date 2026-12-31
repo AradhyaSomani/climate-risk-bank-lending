@@ -209,3 +209,36 @@ panel, which counts credit where it is booked.
 - `python-calamine` joins the dependencies: `xlrd` cannot open the 2014 file.
 - Report 1 gains a sector section: in March 2026, 24% of farm credit is in high flood tiers,
   against 34% of all credit and 44% of services.
+
+## 2026-12-31 Bank-group exposure (Phase 2 E) and its sensitivity (Phase 2 F)
+
+Phase 0 C (routes to bank-level exposure) was never run: no branch list by bank and district,
+and no sample of annual-report disclosures, was checked. So only route 1, the bank groups,
+runs (the task list's default), and no named bank is ranked anywhere.
+
+- Route 1 needs more than "the district tables directly": no RBI district table has a
+  bank-group split. The annual Table 5.6 / 3.6 has credit by state, bank group and
+  occupation (place of utilisation, March 2017 to March 2026, `cri.ingest.rbi_bank_group`),
+  and its state totals equal the district table's (Table 5.9 / 3.9) in every state and year.
+  Bank-group credit is spread over a state's districts like all banks' credit of the same
+  occupation (`cri.exposure.bank_group`, route `group_state_occupation`); the occupation-blind
+  version (`group_state_total`) is kept as a sensitivity variant.
+- The uncertainty note is a number, not only words: for each group, the lowest and highest
+  high-tier share that any spread inside the states allows (`exposure_bank_group_bounds`).
+  In March 2026 (combined score, weighted): public banks 55% (bounds 39% to 69%), private
+  52% (35% to 74%), RRBs 47% (6% to 86%), small finance banks 46% (2% to 85%), foreign 55%
+  (0% to 86%), all banks 54%. The state mix fixes public and private banks within about
+  15 points either side; for RRBs, small finance and foreign banks the within-state
+  assumption decides almost everything, so their estimates are not reported without the
+  bounds beside them.
+- March 2017 has no small finance bank column, and SBI's associates and the nationalised
+  banks are added into `public`. Years before 2017 use other bank groups and are not read.
+- Phase 2 F varies one thing at a time against the weighted score: score version, named and
+  random weights, tier cut-offs, cyclone radius (50 to 200 km), the flooded share that counts
+  as a hit (0.1% to 5%), dropping split or metro districts, and (bank groups) the allocation
+  route. 31 variants, all kept in `exposure_sensitivity.parquet`; `exposure.parquet` holds the
+  baseline with the lowest and highest share (the warehouse `exposure` table, now keyed by
+  measure, basis and hazard type too). All banks, March 2026, high tiers: combined 56%
+  (47% to 63%), cyclone 49% (38% to 53%), flood 38% (10% to 46%). The flood share is the least
+  stable: "frequency only" weights drop it to 10%, and dropping split or metro districts to
+  about 20%. Report the range, not the point.

@@ -62,9 +62,13 @@ sectors:
 	$(PY) -m cri.ingest.rbi_annual
 	$(PY) -m cri.exposure.sector_panel
 
-# Phase 2 D exposure tables, and Report 1 from them (docs/report1_exposure.md)
+# Phase 2 D exposure tables, 2 E bank groups (route 1), 2 F sensitivity
+# (docs/eval_reports/exposure_sensitivity.md), and Report 1 from them (docs/report1_exposure.md)
 exposure:
 	$(PY) -m cri.exposure.district_exposure
+	$(PY) -m cri.ingest.rbi_bank_group
+	$(PY) -m cri.exposure.bank_group
+	$(PY) -m cri.exposure.sensitivity
 
 report1: exposure
 	$(PY) -m cri.exposure.report1

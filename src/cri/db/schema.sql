@@ -97,16 +97,20 @@ CREATE TABLE IF NOT EXISTS hazard_score (
 );
 
 -- Results ------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS exposure (
+CREATE TABLE IF NOT EXISTS exposure (           -- cri.exposure.sensitivity, exposure.parquet
   quarter_end   DATE NOT NULL,
-  bank_group    TEXT NOT NULL,
+  bank_group    TEXT NOT NULL,                  -- all | public | private | foreign | rrb | sfb
+  measure       TEXT NOT NULL,                  -- credit | deposits
   sector        TEXT NOT NULL,
-  tier          SMALLINT NOT NULL,
-  share_credit  REAL NOT NULL,
-  share_low     REAL,                           -- sensitivity range
+  basis         TEXT NOT NULL,                  -- sanction (quarterly) | utilisation (annual)
+  hazard_type   TEXT NOT NULL,                  -- flood | cyclone | combined
+  tier          SMALLINT NOT NULL,              -- 1 to 4; 0 = the high tiers together
+  share_credit  REAL NOT NULL,                  -- share of the measure, baseline score
+  share_low     REAL,                           -- sensitivity range (Phase 2 F)
   share_high    REAL,
-  route         TEXT NOT NULL,                  -- group | annual_report | branch_alloc
-  PRIMARY KEY (quarter_end, bank_group, sector, tier, route)
+  n_variants    INTEGER,
+  route         TEXT NOT NULL,                  -- all_banks | group_state_occupation
+  PRIMARY KEY (quarter_end, bank_group, measure, sector, basis, hazard_type, tier, route)
 );
 
 CREATE TABLE IF NOT EXISTS effect (
