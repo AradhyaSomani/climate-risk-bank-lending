@@ -28,6 +28,7 @@ STAGES: dict[str, list[str]] = {
         "cri.exposure.panel:build",
         "cri.ingest.rbi_annual:build",
         "cri.exposure.sector_panel:build",
+        "cri.ingest.rbi_bank_group:build",
         "cri.exposure.controls:build",
     ],
     "hazard": [

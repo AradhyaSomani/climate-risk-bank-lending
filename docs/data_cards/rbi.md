@@ -166,3 +166,22 @@ Not done yet: real (deflated) series, the credit-deposit ratio and growth rates 
 documented price index), the outlier review against the source (it means looking at
 district series around events, so it waits for the signed pre-registration), and the
 annual sector split.
+
+## Credit by state and bank group (Phase 2 E, December 2026)
+
+- **Source**: the annual BSR volumes already downloaded (no new download), Table 5.6 (March
+  2017, 2018) and Table 3.6 (March 2019 to 2026), "State and bank group-wise classification
+  of outstanding credit of scheduled commercial banks according to occupation". Read by
+  `src/cri/ingest/rbi_bank_group.py` to `data/interim/rbi_state_bank_group.parquet`.
+- **Basis**: place of utilisation, like Table 5.9 / 3.9. The state totals of the two tables
+  agree exactly in all 36 states and 10 years, which is what lets the bank groups be spread
+  over districts (`cri.exposure.bank_group`).
+- **Bank groups**: public, private, foreign, RRBs, small finance banks, and RBI's all-banks
+  column; the groups must add up to it in every state and occupation (checked on build).
+  March 2017 lists SBI and associates and nationalised banks separately (added into
+  `public`) and has no small finance bank column.
+- **Units**: crore from 2018; March 2017's title gives none and its figures are in rupees
+  million (scaled to the district table's total, a factor of 0.1).
+- **Not read**: Table 5.6 for 2002 to 2016 (other bank groups: SBI group, nationalised,
+  other public, old and new private), Tables 2.10 / 4.10 (state and bank group, no
+  occupation) and 2.12 (state and bank group by place of sanction, from 2019).
